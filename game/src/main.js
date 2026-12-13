@@ -2,7 +2,7 @@
 // Owns the run, the turn rules, room transitions and the render loop.
 // Rendering lives in render.js, input in input.js, data in cards/enemies/map.
 import { cardDef, cardStats, makeCard, randomRewardCard } from './cards.js';
-import { spawnEnemy, advanceIntent, pickBattleEnemy, enemyDef } from './enemies.js';
+import { spawnEnemy, advanceIntent, pickBattleEnemy, pickEliteEnemy, enemyDef } from './enemies.js';
 import { generateMap, availableRooms, finishRoom, roomLabel } from './map.js';
 import { createRun, shuffle, drawCards, addFloat, tickFloats } from './state.js';
 import { renderGame, W, H } from './render.js';
@@ -54,7 +54,7 @@ function checkBattleEnd() {
 function startCombat(room) {
   let enemyId;
   if (room.kind === 'boss') enemyId = 'hollow-king';
-  else if (room.kind === 'elite') enemyId = 'gloom-matriarch';
+  else if (room.kind === 'elite') enemyId = pickEliteEnemy(run.rng);
   else enemyId = pickBattleEnemy(run.map.floor, run.rng);
   run.enemy = spawnEnemy(enemyId);
   run.drawPile = shuffle(run.deck.slice(), run.rng);
@@ -224,6 +224,11 @@ const EVENTS = [
       { label: 'Touch the mirror — duplicate a random card, lose 5 HP', apply() { const c = run.deck[Math.floor(run.rng() * run.deck.length)]; run.deck.push({ id: c.id, up: c.up }); run.hp = Math.max(1, run.hp - 5); } },
       { label: 'Walk away — heal 8 HP', apply() { run.hp = Math.min(run.maxHp, run.hp + 8); } },
     ] },
+  { title: 'THE EMBER WELL', text: 'A well of liquid ember bubbles in the rock, warm as a hearth. The mine offers you a drink — or a purse.',
+    choices: [
+      { label: 'Drink deep — heal 14 HP', apply() { run.hp = Math.min(run.maxHp, run.hp + 14); } },
+      { label: 'Bottle the embers — gain 30 gold', apply() { run.gold += 30; audio.coinSound(); } },
+    ] },
 ];
 
 function pickEvent() {
@@ -269,6 +274,25 @@ function setupShot(mode) {
     run.rewardGold = 24;
     run.rewardCards = ['wick-flame', 'cinder-burst', 'lantern-song'];
     run.screen = 'reward';
+  } else if (mode === 'boss') {
+    run.map.floors.forEach((fl, i) => { if (i < 7) fl.forEach((n) => { n.done = true; }); });
+    run.map.floor = 7;
+    run.currentRoom = run.map.floors[7][0];
+    run.enemy = spawnEnemy('hollow-king');
+    run.enemy.hp = 68;
+    run.enemy.block = 12;
+    run.enemy.str = 3;
+    run.hp = 41;
+    run.block = 9;
+    run.strength = 2;
+    run.gold = 96;
+    run.energy = 2;
+    run.turn = 5;
+    run.hand = ['flare-nova', 'overburn', 'soot-veil', 'ember-feast', 'lantern-flare'].map(makeCard);
+    run.drawPile = ['lantern-jab', 'cinder-burst', 'glow-ward', 'deep-breath', 'wick-flame'].map(makeCard);
+    run.discardPile = ['ember-slash', 'glow-ward', 'kindle', 'lantern-song'].map(makeCard);
+    run.deck = run.hand.concat(run.drawPile, run.discardPile);
+    run.screen = 'combat';
   }
 }
 
@@ -342,8 +366,8 @@ function onAction(a) {
   }
   if (id === 'shop-leave-btn') { finishRoom(run.map, run.currentRoom); leaveRoomToMap(); return; }
   if (id === 'rest-heal-btn') {
-    run.hp = Math.min(run.maxHp, run.hp + 18);
-    say('You rest. +18 HP.');
+    run.hp = Math.min(run.maxHp, run.hp + 15);
+    say('You rest. +15 HP.');
     finishRoom(run.map, run.currentRoom);
     leaveRoomToMap();
     return;
