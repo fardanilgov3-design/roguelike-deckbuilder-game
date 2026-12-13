@@ -55,6 +55,20 @@ function drawBackground(ctx, run) {
     const x = (i * 317) % W, y = (i * 211) % H;
     ctx.fillRect(x, y, 3, 3);
   }
+  // stalactites hanging from the mine roof
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  const stal = [[90, 66], [250, 44], [430, 78], [790, 52], [980, 70], [1160, 48]];
+  for (const [x, len] of stal) {
+    ctx.beginPath(); ctx.moveTo(x - 16, 56); ctx.lineTo(x + 16, 56); ctx.lineTo(x, 56 + len); ctx.closePath(); ctx.fill();
+  }
+  // drifting embers
+  const t = Date.now() / 1000;
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 173 + 60) % W;
+    const y = 90 + ((i * 97) % 560) + Math.sin(t * 0.7 + i * 1.7) * 6;
+    ctx.fillStyle = `rgba(232,182,76,${0.10 + 0.08 * Math.sin(t + i)})`;
+    ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
   void run;
 }
 
@@ -237,6 +251,18 @@ function drawEnemyArt(ctx, enemy, cx, cy, s) {
     for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 16 - 8, -30); ctx.lineTo(i * 16, -52); ctx.lineTo(i * 16 + 8, -30); ctx.closePath(); ctx.fill(); }
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(-9, -14, 4, 0, Math.PI * 2); ctx.arc(9, -14, 4, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = dark; ctx.beginPath(); ctx.moveTo(38, 0); ctx.lineTo(62, -30); ctx.stroke();
+  } else if (shape === 'widow') {
+    // spider: round body, eight jointed legs, clustered eyes
+    ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(-20, -6 + i * 4); ctx.lineTo(-48, -30 + i * 16); ctx.lineTo(-62, -8 + i * 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(20, -6 + i * 4); ctx.lineTo(48, -30 + i * 16); ctx.lineTo(62, -8 + i * 14); ctx.stroke();
+    }
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 8, 34, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -26, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(-7, -30, 4, 0, Math.PI * 2); ctx.arc(7, -30, 4, 0, Math.PI * 2); ctx.arc(0, -20, 3, 0, Math.PI * 2); ctx.fill();
   } else { // mite
     ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
@@ -252,9 +278,10 @@ function drawEnemyArt(ctx, enemy, cx, cy, s) {
 function drawIntentIcon(ctx, intent, cx, cy) {
   ctx.save();
   ctx.translate(cx, cy);
+  const border = { attack: '#e05252', block: '#5a7ec6', buff: '#ff9a3c', debuff: '#a06ac6' }[intent.kind] || '#e8b64c';
   ctx.fillStyle = '#1c2438';
-  ctx.strokeStyle = '#e8b64c';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2.5;
   rr(ctx, -34, -26, 68, 52, 9);
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#ffd76a';
@@ -278,6 +305,40 @@ function drawIntentIcon(ctx, intent, cx, cy) {
 }
 
 // --------------------------------------------------------------- screens
+/** The Lantern Keeper, drawn at the player's side of the combat screen. */
+function drawKeeper(ctx, cx, cy, s) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  const glow = ctx.createRadialGradient(40, 0, 4, 40, 0, 46);
+  glow.addColorStop(0, 'rgba(232,182,76,0.35)');
+  glow.addColorStop(1, 'rgba(232,182,76,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(40, 0, 46, 0, Math.PI * 2); ctx.fill();
+  // hooded cloak
+  ctx.fillStyle = '#2a3350';
+  ctx.strokeStyle = '#141a2c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-26, 42);
+  ctx.quadraticCurveTo(-26, -14, -12, -30);
+  ctx.quadraticCurveTo(0, -42, 12, -30);
+  ctx.quadraticCurveTo(26, -14, 26, 42);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // hood shadow and glowing eyes
+  ctx.fillStyle = '#0a0d16';
+  ctx.beginPath(); ctx.ellipse(0, -20, 11, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffd76a';
+  ctx.beginPath(); ctx.arc(-4, -21, 2, 0, Math.PI * 2); ctx.arc(4, -21, 2, 0, Math.PI * 2); ctx.fill();
+  // lantern in hand
+  ctx.strokeStyle = '#7a5c1e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(24, -2); ctx.lineTo(36, 0); ctx.stroke();
+  ctx.fillStyle = '#e8b64c';
+  ctx.beginPath(); ctx.moveTo(34, -10); ctx.lineTo(46, -10); ctx.lineTo(46, 8); ctx.lineTo(34, 8); ctx.closePath(); ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawTitle(ctx, run) {
   ctx.fillStyle = '#e8b64c';
   ctx.font = 'bold 84px Georgia, serif';
@@ -306,12 +367,27 @@ function drawMap(ctx, run, interactive) {
   ctx.font = '16px Georgia, serif';
   ctx.fillText('Choose a room. Each floor you clear brings you closer to The Hollow King.', 640, 128);
   const floors = run.map.floors;
-  // connecting lines
+  // connecting roads: each room links to the nearest room(s) ahead, so the
+  // map reads as branching paths instead of a web; every room ahead gets
+  // at least one road into it.
   ctx.strokeStyle = 'rgba(232,182,76,0.35)';
   ctx.lineWidth = 2;
+  const linked = new Set();
   for (let f = 0; f < floors.length - 1; f++) {
-    for (const a of floors[f]) for (const b of floors[f + 1]) {
-      ctx.beginPath(); ctx.moveTo(a.x, a.y + 26); ctx.lineTo(b.x, b.y - 26); ctx.stroke();
+    for (const a of floors[f]) {
+      const next = floors[f + 1].slice().sort((p, q) => Math.abs(p.x - a.x) - Math.abs(q.x - a.x));
+      const targets = [next[0]];
+      if (next[1] && Math.abs(next[1].x - a.x) <= Math.abs(next[0].x - a.x) * 1.6 + 60) targets.push(next[1]);
+      for (const b of targets) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y + 26); ctx.lineTo(b.x, b.y - 26); ctx.stroke();
+        linked.add(b.id);
+      }
+    }
+    for (const b of floors[f + 1]) {
+      if (!linked.has(b.id)) {
+        const prev = floors[f].slice().sort((p, q) => Math.abs(p.x - b.x) - Math.abs(q.x - b.x))[0];
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y + 26); ctx.lineTo(b.x, b.y - 26); ctx.stroke();
+      }
     }
   }
   const kindColor = { battle: '#c65a4a', elite: '#a03a8c', rest: '#4a9e6a', shop: '#e8b64c', event: '#5a7ec6', boss: '#d4a017' };
@@ -351,7 +427,10 @@ function drawCombat(ctx, run) {
     ctx.font = '14px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('Enemy intends:', 640, 88);
-    drawEnemyArt(ctx, e, 640, 300, 1.5);
+    // shadow under the enemy, then the creature itself, larger
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(640, 398, 120, 12, 0, 0, Math.PI * 2); ctx.fill();
+    drawEnemyArt(ctx, e, 640, 300, 1.75);
     // enemy name + HP
     ctx.fillStyle = '#f2e3c0';
     ctx.font = 'bold 24px Georgia, serif';
@@ -387,6 +466,7 @@ function drawCombat(ctx, run) {
   ctx.fillStyle = '#cfd6e4';
   ctx.font = '15px Georgia, serif';
   ctx.fillText(pStats.join('   •   ') || 'No active effects', 30, 564);
+  drawKeeper(ctx, 95, 645, 1);
   // energy orb — above the End Turn button, clear of the hand
   ctx.fillStyle = '#2a6db0';
   ctx.beginPath(); ctx.arc(1175, 548, 34, 0, Math.PI * 2); ctx.fill();
@@ -476,7 +556,7 @@ function drawRest(ctx, run) {
   ctx.fillStyle = '#cfd6e4';
   ctx.font = '17px Georgia, serif';
   ctx.fillText('A warm pocket of air in the cold mine. Catch your breath:', 640, 172);
-  drawButton(ctx, 'rest-heal-btn', 380, 260, 220, 90, 'Rest — Heal 18 HP', '#2a5c3a');
+  drawButton(ctx, 'rest-heal-btn', 380, 260, 220, 90, 'Rest — Heal 15 HP', '#2a5c3a');
   drawButton(ctx, 'rest-upgrade-btn', 680, 260, 220, 90, 'Tend the Flame — Upgrade a card', '#3a2f16');
   ctx.fillStyle = '#9aa3b5';
   ctx.font = '15px Georgia, serif';

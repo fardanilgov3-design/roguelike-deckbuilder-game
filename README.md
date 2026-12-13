@@ -32,6 +32,8 @@ Chrome. No build step, no network requests, no libraries — vanilla JS on a
 ## Entry
 
 Built for the make.fun bounty
-[Make the best roguelike deckbuilder game](https://make.fun/c/best-roguelike-deckbuilder-game-20261212-1600).
-`main.ts` copies `game/` and `screenshots/` to `/output` and writes
-`/output/dossier.json` with `buildDossier` from `vendor/makefun-game.ts`.
+[Make the best roguelike deckbuilder game](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600).
+23 cards, 10 enemy types (including 2 elites and the boss), 4 strange events,
+and an 8-floor branching map. `main.ts` copies `game/` and `screenshots/` to
+`/output` and writes `/output/dossier.json` with `buildDossier` from
+`vendor/makefun-game.ts`.
