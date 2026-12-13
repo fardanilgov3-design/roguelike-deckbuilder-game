@@ -370,8 +370,8 @@ function drawMap(ctx, run, interactive) {
   // connecting roads: each room links to the nearest room(s) ahead, so the
   // map reads as branching paths instead of a web; every room ahead gets
   // at least one road into it.
-  ctx.strokeStyle = 'rgba(232,182,76,0.35)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(232,182,76,0.55)';
+  ctx.lineWidth = 2.5;
   const linked = new Set();
   for (let f = 0; f < floors.length - 1; f++) {
     for (const a of floors[f]) {
