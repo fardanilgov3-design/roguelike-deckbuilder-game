@@ -23,7 +23,7 @@ export function generateMap(rng) {
   };
   for (let f = 0; f < MAP_FLOORS; f++) {
     const kinds = kindsFor(f);
-    const yBase = 150 + f * 78;
+    const yBase = 175 + f * 70;
     floors.push(kinds.map((kind, i) => {
       const spread = kinds.length === 1 ? 640 : 340 + i * ((1280 - 680) / (kinds.length - 1));
       return node(f, kind, Math.round(spread), yBase);

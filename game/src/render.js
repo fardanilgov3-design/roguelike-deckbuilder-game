@@ -1,7 +1,8 @@
 // render.js — every pixel of Lumen Delve, drawn on one 1280x800 canvas.
 // Each render pass also rebuilds the hotspot list input.js clicks against.
 import { cardDef, cardStats, cardText } from './cards.js';
-import { intentLabel, roomLabel, roomHint } from './map.js';
+import { intentLabel } from './enemies.js';
+import { roomLabel, roomHint } from './map.js';
 
 export const W = 1280;
 export const H = 800;
@@ -211,7 +212,7 @@ function drawEnemyArt(ctx, enemy, cx, cy, s) {
     ctx.beginPath(); ctx.ellipse(0, 0, 46, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -28, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.fillRect(-14, -34, 8, 10); ctx.fillRect(6, -34, 8, 10);
+    ctx.fillRect(-14, -14, 8, 10); ctx.fillRect(6, -14, 8, 10);
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(-9, -28, 3.5, 0, Math.PI * 2); ctx.arc(9, -28, 3.5, 0, Math.PI * 2); ctx.fill();
   } else if (shape === 'lurker') {
     ctx.beginPath(); ctx.moveTo(-24, 45); ctx.quadraticCurveTo(-34, -20, -14, -42); ctx.quadraticCurveTo(0, -52, 14, -42); ctx.quadraticCurveTo(34, -20, 24, 45); ctx.quadraticCurveTo(0, 52, -24, 45); ctx.fill(); ctx.stroke();
@@ -300,10 +301,10 @@ function drawMap(ctx, run, interactive) {
   ctx.fillStyle = '#e8b64c';
   ctx.font = 'bold 34px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('THE LIVING MINE', 640, 110);
+  ctx.fillText('THE LIVING MINE', 640, 100);
   ctx.fillStyle = '#cfd6e4';
   ctx.font = '16px Georgia, serif';
-  ctx.fillText('Choose a room. Each floor you clear brings you closer to The Hollow King.', 640, 140);
+  ctx.fillText('Choose a room. Each floor you clear brings you closer to The Hollow King.', 640, 128);
   const floors = run.map.floors;
   // connecting lines
   ctx.strokeStyle = 'rgba(232,182,76,0.35)';
@@ -386,17 +387,17 @@ function drawCombat(ctx, run) {
   ctx.fillStyle = '#cfd6e4';
   ctx.font = '15px Georgia, serif';
   ctx.fillText(pStats.join('   •   ') || 'No active effects', 30, 564);
-  // energy orb
+  // energy orb — above the End Turn button, clear of the hand
   ctx.fillStyle = '#2a6db0';
-  ctx.beginPath(); ctx.arc(1050, 620, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(1175, 548, 34, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#dfe9f5'; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 26px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`${run.energy}/${run.energyMax}`, 1050, 629);
+  ctx.fillText(`${run.energy}/${run.energyMax}`, 1175, 557);
   ctx.fillStyle = '#cfd6e4';
   ctx.font = '13px Georgia, serif';
-  ctx.fillText('ENERGY', 1050, 668);
+  ctx.fillText('ENERGY', 1175, 596);
   // end turn button
   drawButton(ctx, 'end-turn-btn', 1110, 600, 130, 48, 'End Turn [E]', '#3a2f16');
   // draw / discard piles
@@ -406,7 +407,9 @@ function drawCombat(ctx, run) {
   ctx.fillText('Draw', 62, 722);
   ctx.fillText(String(run.drawPile.length), 62, 744);
   addHotspot('draw-pile', 24, 700, 76, 56);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
   rr(ctx, 1180, 700, 76, 56, 8); ctx.fill();
+  ctx.fillStyle = '#f2e3c0';
   ctx.fillText('Discard', 1218, 722);
   ctx.fillText(String(run.discardPile.length), 1218, 744);
   addHotspot('discard-pile', 1180, 700, 76, 56);

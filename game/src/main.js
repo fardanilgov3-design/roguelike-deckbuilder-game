@@ -80,7 +80,6 @@ function playCard(index) {
   if (!card) return;
   const def = cardDef(card.id);
   const fx = cardStats(def, card.up);
-  if (fx.cost === undefined) return;
   if (def.cost > run.energy) { say('Not enough Energy.'); return; }
   run.energy -= def.cost;
   audio.playCardSound();
